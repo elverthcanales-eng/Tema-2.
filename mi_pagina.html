@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Matemática - Teoría de Conjuntos</title>
+    <style>
+        /* Reset básico para consistencia */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Degradado sutil */
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #4a90e2;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        h1::before {
+            content: "🧮"; /* Ícono de matemáticas */
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+
+        .output {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 1.1em;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .output p {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .output p[style*="color: blue"] { background: #e3f2fd; }
+        .output p[style*="color: green"] { background: #e8f5e8; }
+        .output p[style*="color: red"] { background: #ffebee; }
+        .output p[style*="color: yellow"] { background: #fff9c4; font-weight: bold; }
+        .output p[style*="color: cyan"] { background: #e0f7fa; font-weight: bold; }
+        .output p[style*="color: black"] { background: #fafafa; }
+
+        button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Responsividad para móviles */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            button {
+                width: 100%;
+                padding: 15px;
+            }
+            .output {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Aventura Matemática - Teoría de Conjuntos</h1>
+        <div id="output" class="output">Haz clic en "Iniciar Juego" para comenzar.</div>
+        <button onclick="startGame()">Iniciar Juego</button>
+        <footer>Desarrollado para aprender teoría de conjuntos de forma divertida.</footer>
+    </div>
+
+    <script>
+        // Función para imprimir en el div de output (reemplaza console.log)
+        function printColored(text, color) {
+            const output = document.getElementById('output');
+            output.innerHTML += `<p style="color: ${color};">${text}</p>`;
+            output.scrollTop = output.scrollHeight; // Auto-scroll
+        }
+
+        // Función de entrada segura (usando prompt del navegador)
+        function safeInput(promptText, expectedType = 'string') {
+            while (true) {
+                try {
+                    const value = prompt(promptText).trim().toLowerCase();
+                    if (expectedType === 'int') {
+                        const num = parseInt(value);
+                        if (!isNaN(num)) {
+                            return num;
+                        }
+                        alert("Por favor ingresa un número válido.");
+                    } else if (expectedType === 'string') {
+                        if (value === "si" || value === "no") {
+                            return value;
+                        }
+                        alert("Entrada inválida. Escribe 'si' o 'no'.");
+                    } else {
+                        return value;
+                    }
+                } catch (error) {
+                    alert("Error en la entrada.");
+                }
+            }
+        }
+
+        // Generar conjunto aleatorio
+        function generateSet() {
+            const elements = ["a", "b", "c", "d", "1", "2", "3"];
+            const size = Math.floor(Math.random() * 4) + 1; // Random entre 1 y 4
+            const shuffled = elements.sort(() => 0.5 - Math.random());
+            return new Set(shuffled.slice(0, size));
+        }
+
+        // Función para generar combinaciones (equivalente a itertools.combinations)
+        function combinations(arr, r) {
+            if (r === 0) return [[]];
+            if (arr.length === 0) return [];
+            const [first, ...rest] = arr;
+            const withFirst = combinations(rest, r - 1).map(comb => [first, ...comb]);
+            const withoutFirst = combinations(rest, r);
+            return [...withFirst, ...withoutFirst];
+        }
+
+        // Calcular conjunto potencia
+        function powerSet(s) {
+            const arr = Array.from(s);
+            const result = [];
+            for (let r = 0; r <= arr.length; r++) {
+                result.push(...combinations(arr, r));
+            }
+            return result;
+        }
+
+        // Nivel 1: Cuantificadores
+        function levelCuantificadores() {
+            printColored("Nivel 1: Cuantificadores - Evalúa las afirmaciones", "blue");
+            const setA = generateSet();
+            printColored(`Conjunto A: {${Array.from(setA).sort().join(', ')}}`, "black");
+            
+            const questions = [
+                ["¿Es ∀x ∈ A, x es una letra? (Responde 'si' o 'no')", Array.from(setA).every(x => isNaN(x))],
+                ["¿Existe ∃x ∈ A tal que x es un número? (Responde 'si' o 'no')", Array.from(setA).some(x => !isNaN(x))],
+                ["¿Existe exactamente uno ∃!x ∈ A que sea 'a'? (Responde 'si' o 'no')", setA.has('a')]
+            ];
+            
+            let score = 0;
+            for (const [q, ans] of questions) {
+                const userAns = safeInput(q + " ");
+                if ((userAns === "si" && ans) || (userAns === "no" && !ans)) {
+                    printColored("Correcto! +1 punto", "green");
+                    score += 1;
+                } else {
+                    printColored(`Incorrecto. Elementos de A: ${Array.from(setA)}`, "red");
+                }
+            }
+            return score;
+        }
+
+        // Nivel 2: Pertenencia y Subconjunto
+        function levelPertenencia() {
+            printColored("Nivel 2: Pertenencia y Subconjunto - Verifica relaciones", "blue");
+            const setA = generateSet();
+            const setB = generateSet();
+            printColored(`Conjunto A: {${Array.from(setA).sort().join(', ')}}`, "black");
+            printColored(`Conjunto B: {${Array.from(setB).sort().join(', ')}}`, "black");
+            
+            const questions = [
+                ["¿'a' ∈ A? (Responde 'si' o 'no')", setA.has('a')],
+                ["¿A ⊆ B? (Responde 'si' o 'no')", [...setA].every(x => setB.has(x))]
+            ];
+            
+            let score = 0;
+            for (const [q, ans] of questions) {
+                const userAns = safeInput(q + " ");
+                if ((userAns === "si" && ans) || (userAns === "no" && !ans)) {
+                    printColored("Correcto! +1 punto", "green");
+                    score += 1;
+                } else {
+                    printColored("Incorrecto. Recuerda: ∈ verifica elemento, ⊆ verifica inclusión.", "red");
+                }
+            }
+            return score;
+        }
+
+        // Nivel 3: Tipos de Conjunto
+        function levelTipos() {
+            printColored("Nivel 3: Tipos de Conjunto - Identifica el tipo", "blue");
+            const sets = [
+                [new Set(), "vacio"],
+                [new Set(["x"]), "unitario"],
+                [new Set([1, 2, 3, 4, 5]), "finito"],
+                [new Set(Array.from({length: 1000}, (_, i) => i + 1)), "finito grande"] // Simulando finito grande
+            ];
+            const [randomSet, tipo] = sets[Math.floor(Math.random() * sets.length)];
+            const display = `{${Array.from(randomSet).slice(0, 5).join(', ')}${randomSet.size > 5 ? '...' : ''}}`;
+            printColored(`Conjunto: ${display}`, "black");
+            
+            const userTipo = prompt("¿Qué tipo es? (vacio, unitario, finito, infinito)").trim().toLowerCase();
+            if (userTipo === tipo || (tipo === "finito grande" && userTipo === "finito")) {
+                printColored("Correcto! +1 punto", "green");
+                return 1;
+            } else {
+                printColored("Incorrecto. Tipos: vacío (sin elementos), unitario (uno), finito (contable), infinito (no contable).", "red");
+                return 0;
+            }
+        }
+
+        // Nivel 4: Conjunto Potencia
+        function levelPotencia() {
+            printColored("Nivel 4: Conjunto Potencia - Manipula P(A)", "blue");
+            const setA = generateSet();
+            const pA = powerSet(setA);
+            printColored(`Conjunto A: {${Array.from(setA).sort().join(', ')}}`, "black");
+            printColored(`P(A) tiene ${pA.length} subconjuntos. Ejemplo de algunos:`, "black");
+            printColored(pA.slice(0, 5).map(s => `{${s.join(', ')}}`).join(', ') + "...", "black");
+            
+            const userAns = safeInput("¿Cuántos elementos tiene P(A)? (Responde un número)", 'int');
+            if (userAns === pA.length) {
+                printColored("Correcto! P(A) tiene 2^|A| elementos. +1 punto", "green");
+                return 1;
+            } else {
+                printColored(`Incorrecto. Es ${pA.length}. Recuerda: |P(A)| = 2^|A|.`, "red");
+                return 0;
+            }
+        }
+
+        // Función principal del juego
+        function main() {
+            printColored("=== Bienvenido a Aventura Matemática ===", "yellow");
+            printColored("Reglas: Responde preguntas correctamente para ganar puntos. ¡Diviértete aprendiendo lógica y teoría de conjuntos!\n", "black");
+            
+            let totalScore = 0;
+            const levels = [
+                [levelCuantificadores, "Cuantificadores"],
+                [levelPertenencia, "Pertenencia y Subconjuntos"],
+                [levelTipos, "Tipos de Conjunto"],
+                [levelPotencia, "Conjunto Potencia"]
+            ];
+            
+            for (const [level, name] of levels) {
+                printColored(`\n--- ${name} ---`, "cyan");
+                totalScore += level();
+                printColored(`Puntuación actual: ${totalScore}\n`, "yellow");
+                
+                const cont = safeInput("¿Deseas continuar al siguiente nivel? (si/no)");
+                if (cont !== "si") {
+                    break;
+                }
+            }
+            
+            printColored(`\nJuego terminado. Puntuación final: ${totalScore}/4`, "yellow");
+            if (totalScore === 4) {
+                printColored("¡Excelente! Has dominado la teoría de conjuntos.", "green");
+            } else if (totalScore >= 2) {
+                printColored("Buen trabajo. Ya entiendes los conceptos básicos.", "green");
+            } else {
+                printColored("Sigue practicando, ¡vas por buen camino!", "blue");
+            }
+        }
+
+        // Función para iniciar el juego desde el botón
+        function startGame() {
+            document.getElementById('output').innerHTML = ''; // Limpiar output
+            main();
+        }
+    </script>
+</body>
+</html>
